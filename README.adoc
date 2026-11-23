@@ -5,7 +5,7 @@
 :docker_link: link:https://www.docker.com[Docker]
 :homebrew_link: link:https://brew.sh[Homebrew]
 :mac_os-config_link: link:https://alchemists.io/projects/mac_os-config[macOS Configuration]
-:orange_link: link:http://www.orangepi.org[Orange PI]
+:orange_link: link:http://www.orangepi.org[Orange Pi]
 :pi_documenation_link: link:https://www.raspberrypi.com/documentation/computers[Raspberry Pi Documentation]
 :raspberry_link: link:https://www.raspberrypi.org[Raspberry Pi]
 :terminus_link: link:https://github.com/usetrmnl/byos_hanami[Terminus]
@@ -18,26 +18,26 @@
 
 = Pi
 
-This project provides a Command Line Interface (CLI) that automates the configuration and flashing of the following devices for immediate use:
+This project provides a Command Line Interface (CLI) for automating the configuration and flashing of the following devices for immediate use:
 
 * {orange_link}
 * {raspberry_link}
 
-This allows you to spend more time enjoying your devices rather than configuring them.
+This allows you to spend more time enjoying your devices rather than setting them up.
 
 toc::[]
 
 == Features
 
 * Supports {orange_link} and {raspberry_link} devices.
-* Uses the {xdg_link} so you can configure and manage multiple device profiles, networks, scripts, and much more.
+* Adheres to the {xdg_link} specification so you can manage multiple device profiles, networks, scripts, and much more.
 
 == Requirements
 
 * {orange_link} or {raspberry_link} hardware.
 * {e2tools_link}: For flashing Orange Pi devices.
 * {open_ssl_link}: For encryption.
-* {curl_link}: For image downloads.
+* {curl_link}: For downloading files.
 
 💡 Use {homebrew_link} and/or the {mac_os-config_link} project to ensure you are using the latest versions.
 
@@ -49,7 +49,7 @@ To install, run:
 ----
 git clone https://github.com/bkuhlmann/pi.git
 cd pi
-git checkout 0.5.0
+git checkout 0.6.0
 ----
 
 == Usage
@@ -94,7 +94,7 @@ The above breaks down as follows:
 * *Open configuration*: Open and view your entire {xdg_link} configuration in your default editor.
 * *Delete configuration*: Delete an existing {xdg_link} configuration.
 * *Eject drive*: Eject (unmount) any micro SSD drive.
-* *Quit/Exit*: Quits the CLI.
+* *Quit/Exit*: Quit the CLI.
 
 If you know which option you want to run, like setup, you can skip the interactive options shown above. Example:
 
@@ -201,8 +201,8 @@ Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/defaults to /dev/di
 Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/docker to /dev/disk4s1:/etc/skel/installers/docker
 Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/kit.sh to /dev/disk4s1:/etc/skel/installers/kit.sh
 Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/sensors to /dev/disk4s1:/etc/skel/installers/sensors
-Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/settings.sh to /dev/disk4s1:/etc/skel/installers/settings.sh
-Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/system to /dev/disk4s1:/etc/skel/installers/system
+Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/configuration.sh to /dev/disk4s1:/etc/skel/installers/configuration.sh
+Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/update to /dev/disk4s1:/etc/skel/installers/update
 Copied /Users/demo/Engineering/OSS/pi/lib/scripts/installers/terminus to /dev/disk4s1:/etc/skel/installers/terminus
 Copied /Users/demo/Engineering/OSS/pi/tmp/hostname.txt to /dev/disk4s1:/etc/hostname
 
@@ -228,6 +228,10 @@ A default configuration is provided for you but you can override the defaults by
 * `EDITOR`: This has no default but assumes you have this configured to run your favorite text editor. For example, if using Sublime Text, the value would be: `sublime`.
 * `PI_TEMPLATES_ROOT`: Where all default templates are located for configuring your devices. _You should not need to change this_.
 * `PI_TEMP_ROOT`: The temporary directory used when downloading temporary files for flashing to your devices.
+* `ORANGE_DOWNLOAD_URI`: The {orange_link} download location.
+* `ORANGE_CHECKSUM_URI`: The {orange_link} checksum to verify the download.
+* `RASPBERRY_DOWNLOAD_URI`: The {raspberry_link} download location.
+* `RASPBERRY_CHECKSUM_URI`: The {raspberry_link} checksum to verify the download.
 * `XDG_CONFIG_ROOT`: The namespaced XDG configuration directory root. _You should not need to change this._
 
 === Templates
@@ -242,14 +246,14 @@ All scripts can be found in the `lib/scripts` directory. They are fully configur
 
 * `booters`: For automatically booting your device. Currently, only used by {orange_link} devices.
 ** `orange.sh`: Provides a {orange_boot_link} which, at the moment, is benign and does nothing.
-* `installers`: For installing any/all software. Here's what each does:
-** `system` (enabled): Ensures your system is up-to-date.
+* `installers`: For installing any/all software. Here's what each does (listed by order of operation because order matters):
+** `update` (enabled): Ensures your system is up-to-date. Handy for reuse.
 ** `defaults` (enabled): Installs default programs such as DNS/Bonjour discovery, {curl_link}, and {git_link}.
 ** `docker` (enabled): Install rootless {docker_link} so you can then install as many containers as you wish.
-** `sensors` (disabled): Installs libraries for reading temperature, CO2, humidity, and more.
 ** `terminus` (disabled): Installs the {terminus_link} ePaper server which can read and render the above sensor data on your ePaper devices.
+** `sensors` (disabled): Installs sensor libraries for reading temperature, CO2, humidity, and more.
 ** `all`: Runs all of the above in the order listed so you have only have a single script to run once logged in.
-** `settings.sh` (optional): Provides common settings for the installers.
+** `configuration.sh` (optional): Provides a common configuration for the installers.
 ** `kit.sh` (optional): Provides common functions for the installers.
 
 You can customize all of the above by creating an _identical_ directory and file structure within your `$XDG_CONFIG_HOME/pi` configuration. This allows you to quickly enable/disable scripts and/or add your own scripts as anything in your XDG configuration takes precedence over what is provided by this project. 🎉
