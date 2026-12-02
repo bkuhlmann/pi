@@ -75,7 +75,7 @@ setup_orange_pi() {
          --remote-header-name \
          --output-dir "$PI_TEMP_ROOT" \
          --write-out '%{filename_effective}' \
-         https://dl.armbian.com/orangepizero3w/Trixie_vendor_minimal
+         "$ORANGE_DOWNLOAD_URI"
   )
 
   curl --location \
@@ -88,7 +88,7 @@ setup_orange_pi() {
        --remote-name \
        --remote-header-name \
        --output-dir "$PI_TEMP_ROOT" \
-       https://dl.armbian.com/orangepizero3w/Trixie_vendor_minimal.sha
+       "$ORANGE_CHECKSUM_URI"
 
   (
     cd "$PI_TEMP_ROOT"

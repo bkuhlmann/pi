@@ -97,7 +97,7 @@ setup_raspberry_pi() {
          --remote-header-name \
          --output-dir "$PI_TEMP_ROOT" \
          --write-out '%{filename_effective}' \
-         https://downloads.raspberrypi.com/raspios_lite_arm64_latest
+         "$RASPBERRY_DOWNLOAD_URI"
   )
 
   curl --location \
@@ -109,7 +109,7 @@ setup_raspberry_pi() {
        --remote-name \
        --remote-header-name \
        --output-dir "$PI_TEMP_ROOT" \
-       https://downloads.raspberrypi.com/raspios_lite_arm64_latest.sha256
+       "$RASPBERRY_CHECKSUM_URI"
 
   (
     cd "$PI_TEMP_ROOT"
