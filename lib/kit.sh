@@ -1,23 +1,38 @@
 #! /usr/bin/env bash
 
+# Label: Check for Files
+# Description: Checks if directory exists and has files.
+# Parameters: $1 (required): The root path.
+has_files() {
+  local root="$1"
+
+  [ -d "$root" ] || return 1
+  [ -n "$(find "$root" -mindepth 1 -maxdepth 1 -type f -print -quit 2>/dev/null)" ]
+}
+
 # Label: Create Configuration
 # Description: Create a new XDG configuration using your default editor.
 create_configuration() {
-  printf "%s\n" "Please select the directory to create you configuration in ('q' to quit):"
+  local path="$XDG_CONFIG_ROOT"
 
-  select path in "$XDG_CONFIG_ROOT"/* "$XDG_CONFIG_ROOT"; do
-    if [[ -n $path ]]; then
-      break
-    else
-      break
+  if has_files "$XDG_CONFIG_ROOT"; then
+    printf "%s\n" "Please select the directory to create you configuration in ('q' to quit):"
+
+    select path in "$XDG_CONFIG_ROOT"/* "$XDG_CONFIG_ROOT"; do
+      if [[ -n $path ]]; then
+        break
+      else
+        break
+      fi
+    done
+
+    if [[ -z "$path" ]]; then
+      exit
     fi
-  done
 
-  if [[ -z "$path" ]]; then
-    exit
+    printf "\n"
   fi
 
-  printf "\n"
   read -r -p "Please supply the file name, with relative path (if any), to create ('q' to quit): " name
 
   if [[ "$name" == "q" ]]; then
@@ -36,6 +51,11 @@ create_configuration() {
 edit_configuration() {
   local path=""
   local files=()
+
+  if ! has_files "$XDG_CONFIG_ROOT"; then
+    printf "%s\n" "No configurations found."
+    exit
+  fi
 
   while IFS= read -r file; do
     files+=("$file")
@@ -57,11 +77,15 @@ edit_configuration() {
 # Label: List Configurations
 # Description: Lists XDG configuration files.
 list_configurations() {
-  printf "%s\n\n" "You have the following configurations:"
+  if has_files "$XDG_CONFIG_ROOT"; then
+    printf "%s\n\n" "You have the following configurations:"
 
-  find "$XDG_CONFIG_ROOT" -type f -print0 | sort -z | while IFS= read -r -d '' file; do
-    printf "%s\n" "$file"
-  done
+    find "$XDG_CONFIG_ROOT" -type f -print0 | sort -z | while IFS= read -r -d '' file; do
+      printf "%s\n" "$file"
+    done
+  else
+    printf "%s\n" "No configurations found."
+  fi
 }
 
 # Label: Delete Configuration
@@ -69,6 +93,11 @@ list_configurations() {
 delete_configuration() {
   local path=""
   local files=()
+
+  if ! has_files "$XDG_CONFIG_ROOT"; then
+    printf "%s\n" "No configurations found."
+    exit
+  fi
 
   while IFS= read -r file; do
     files+=("$file")
@@ -122,6 +151,11 @@ eject_drive() {
 # Description: Opens entire XDG configuration in default editor.
 open_configuration() {
   local root="$XDG_CONFIG_HOME/pi"
+
+  if ! has_files "$XDG_CONFIG_ROOT"; then
+    printf "%s\n" "No configurations found."
+    exit
+  fi
 
   printf "%s\n" "Opening: $root..."
   "$EDITOR" "$root"
