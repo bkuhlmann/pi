@@ -6,4 +6,4 @@ set -o pipefail
 IFS=$'\n\t'
 
 sudo apt update
-sudo apt upgrade --yes
+sudo apt upgrade

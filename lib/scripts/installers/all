@@ -8,6 +8,6 @@ IFS=$'\n\t'
 source ./configuration.sh
 
 # Install (order matters)
-./system
+./update
 ./defaults
 ./docker
