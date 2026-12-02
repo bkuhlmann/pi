@@ -150,7 +150,7 @@ setup_orange_pi() {
   printf "%s\n" "$profile_name" > "${hostname_path}"
   sudo e2cp -O 0 -G 0 -P 644 -v "${hostname_path}" "$partition:/etc/hostname"
 
-  printf "\n%s\n" "Select your public key ('q' to quit):"
+  printf "\n%s\n" "Select your public key to include ('q' to quit):"
 
   select ssh_path in "$HOME"/.ssh/*.pub; do
     if [[ -n $ssh_path ]]; then

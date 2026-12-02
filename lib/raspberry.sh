@@ -18,7 +18,7 @@ create_raspberry_profile() {
   printf "%s\n" "Enter your user password"
   user_password="$(openssl passwd -6)"
 
-  printf "%s\n" "Select your user public SSH key"
+  printf "%s\n" "Select your public SSH key to include"
 
   select profile_public_path in "$HOME"/.ssh/*.pub; do
     if [[ -n $profile_public_path ]]; then
