@@ -7,7 +7,7 @@ has_files() {
   local root="$1"
 
   [ -d "$root" ] || return 1
-  [ -n "$(find "$root" -mindepth 1 -maxdepth 1 -type f -print -quit 2>/dev/null)" ]
+  [ -n "$(find "$root" -mindepth 1 -type f -print -quit 2>/dev/null)" ]
 }
 
 # Label: Create Configuration
