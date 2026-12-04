@@ -13,12 +13,12 @@ has_files() {
 # Label: Create Configuration
 # Description: Create a new XDG configuration using your default editor.
 create_configuration() {
-  local path="$XDG_CONFIG_ROOT"
+  local path="$XDG_CONFIG_PI_ROOT"
 
-  if has_files "$XDG_CONFIG_ROOT"; then
+  if has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n" "Please select the directory to create you configuration in ('q' to quit):"
 
-    select path in "$XDG_CONFIG_ROOT"/* "$XDG_CONFIG_ROOT"; do
+    select path in "$XDG_CONFIG_PI_ROOT"/* "$XDG_CONFIG_PI_ROOT"; do
       if [[ -n $path ]]; then
         break
       else
@@ -52,14 +52,14 @@ edit_configuration() {
   local path=""
   local files=()
 
-  if ! has_files "$XDG_CONFIG_ROOT"; then
+  if ! has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n" "No configurations found."
     exit
   fi
 
   while IFS= read -r file; do
     files+=("$file")
-  done < <(find "$XDG_CONFIG_ROOT" -type f -print | sort)
+  done < <(find "$XDG_CONFIG_PI_ROOT" -type f -print | sort)
 
   printf "%s\n" "Please select your desired Pi configuration to edit ('q' to quit):"
 
@@ -77,10 +77,10 @@ edit_configuration() {
 # Label: List Configurations
 # Description: Lists XDG configuration files.
 list_configurations() {
-  if has_files "$XDG_CONFIG_ROOT"; then
+  if has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n\n" "You have the following configurations:"
 
-    find "$XDG_CONFIG_ROOT" -type f -print0 | sort -z | while IFS= read -r -d '' file; do
+    find "$XDG_CONFIG_PI_ROOT" -type f -print0 | sort -z | while IFS= read -r -d '' file; do
       printf "%s\n" "$file"
     done
   else
@@ -94,14 +94,14 @@ delete_configuration() {
   local path=""
   local files=()
 
-  if ! has_files "$XDG_CONFIG_ROOT"; then
+  if ! has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n" "No configurations found."
     exit
   fi
 
   while IFS= read -r file; do
     files+=("$file")
-  done < <(find "$XDG_CONFIG_ROOT" -type f -print | sort)
+  done < <(find "$XDG_CONFIG_PI_ROOT" -type f -print | sort)
 
   printf "%s\n\n" "Please select the configuration to delete ('q' to quit):"
 
@@ -152,7 +152,7 @@ eject_drive() {
 open_configuration() {
   local root="$XDG_CONFIG_HOME/pi"
 
-  if ! has_files "$XDG_CONFIG_ROOT"; then
+  if ! has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n" "No configurations found."
     exit
   fi
@@ -194,7 +194,7 @@ uniqueify_files() {
 # Parameters: $1 (required): The relative path.
 scripts_path() {
   local relative_path="$1"
-  local user_path="$XDG_CONFIG_ROOT/scripts/$relative_path"
+  local user_path="$XDG_CONFIG_PI_ROOT/scripts/$relative_path"
   local project_path="$PWD/lib/scripts/$relative_path"
 
   if [[ -r "$user_path" ]]; then

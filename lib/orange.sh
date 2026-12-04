@@ -33,9 +33,9 @@ create_orange_profile() {
   printf "\n"
   read -r -p "Enter your user shell (i.e. bash or zsh): " user_shell
 
-  xdg_path="$XDG_CONFIG_ROOT/profiles/$name.txt"
+  xdg_path="$XDG_CONFIG_PI_ROOT/profiles/$name.txt"
 
-  mkdir -p "$XDG_CONFIG_ROOT/profiles"
+  mkdir -p "$XDG_CONFIG_PI_ROOT/profiles"
 
   LOCALE="$locale" \
   COUNTRY="$country" \
@@ -118,7 +118,7 @@ setup_orange_pi() {
 
   printf "\n%s\n\n" "Select a profile to add to your image:"
 
-  select profile_path in "$XDG_CONFIG_ROOT"/profiles/*; do
+  select profile_path in "$XDG_CONFIG_PI_ROOT"/profiles/*; do
     if [[ -n $profile_path ]]; then
       printf "\n"
       break
@@ -135,7 +135,7 @@ setup_orange_pi() {
                                 "$partition:/root/provisioning.sh"
 
   installers=()
-  uniqueify_files "$XDG_CONFIG_ROOT/scripts/installers" "$PWD/lib/scripts/installers" installers
+  uniqueify_files "$XDG_CONFIG_PI_ROOT/scripts/installers" "$PWD/lib/scripts/installers" installers
 
   sudo e2mkdir -O 0 -G 0 -P 0755 -v "$partition:/etc/skel/installers"
 

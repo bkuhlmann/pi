@@ -30,9 +30,9 @@ create_raspberry_profile() {
     fi
   done
 
-  xdg_path="$XDG_CONFIG_ROOT/profiles/$name.yml"
+  xdg_path="$XDG_CONFIG_PI_ROOT/profiles/$name.yml"
 
-  mkdir -p "$XDG_CONFIG_ROOT/profiles"
+  mkdir -p "$XDG_CONFIG_PI_ROOT/profiles"
 
   NAME="$name" \
   TIME_ZONE="$time_zone" \
@@ -62,9 +62,9 @@ create_raspberry_network() {
   read -r -s -p "Enter your network password: " password
   printf "\n"
 
-  xdg_path="$XDG_CONFIG_ROOT/networks/$name.yml"
+  xdg_path="$XDG_CONFIG_PI_ROOT/networks/$name.yml"
 
-  mkdir -p "$XDG_CONFIG_ROOT/networks"
+  mkdir -p "$XDG_CONFIG_PI_ROOT/networks"
 
   COUNTRY="$country" \
   NETWORK_SSID="$ssid" \
@@ -138,7 +138,7 @@ setup_raspberry_pi() {
 
   printf "%s\n\n" "Select your profile to add to the image:"
 
-  select profile_path in "$XDG_CONFIG_ROOT"/profiles/*; do
+  select profile_path in "$XDG_CONFIG_PI_ROOT"/profiles/*; do
     if [[ -n $profile_path ]]; then
       printf "\n"
       break
@@ -164,7 +164,7 @@ setup_raspberry_pi() {
   cp -v "$network_path" "$volume_path/network-config"
 
   installers=()
-  uniqueify_files "$XDG_CONFIG_ROOT/scripts/installers" "$PWD/lib/scripts/installers" installers
+  uniqueify_files "$XDG_CONFIG_PI_ROOT/scripts/installers" "$PWD/lib/scripts/installers" installers
 
   mkdir -p "$volume_path/installers"
 

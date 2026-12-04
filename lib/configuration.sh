@@ -14,4 +14,4 @@ export ORANGE_CHECKSUM_URI="https://dl.armbian.com/orangepizero3w/Trixie_vendor_
 export RASPBERRY_DOWNLOAD_URI="https://downloads.raspberrypi.com/raspios_lite_arm64_latest"
 export RASPBERRY_CHECKSUM_URI="https://downloads.raspberrypi.com/raspios_lite_arm64_latest.sha256"
 
-export XDG_CONFIG_ROOT="$XDG_CONFIG_HOME/pi"
+export XDG_CONFIG_PI_ROOT="$XDG_CONFIG_HOME/pi"
