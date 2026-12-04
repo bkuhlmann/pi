@@ -1,5 +1,122 @@
 #! /usr/bin/env bash
 
+# Label: Check Age Key
+# Description: Check for Age key existence and setup if desired.
+check_age_key() {
+  if [[ ! -r "$XDG_CONFIG_AGE_KEY_PATH" ]]; then
+    read -r -p "Age key doesn't exist. Would you like to create one? ('q' to quit): " choice
+    printf "\n"
+
+    if [[ "$choice" != "q" ]]; then
+      create_age_key
+    else
+      printf "%s\n" "Age key creation aborted."
+      exit 1
+    fi
+  fi
+}
+
+# Label: Create Age Key
+# Description: Create private and public key.
+create_age_key() {
+  mkdir -p "$XDG_CONFIG_AGE_ROOT" && chmod 700 "$XDG_CONFIG_AGE_ROOT"
+  age-keygen --output "$XDG_CONFIG_AGE_KEY_PATH"
+
+  printf "%s\n" "Age key created: $XDG_CONFIG_AGE_KEY_PATH."
+}
+
+# Label: Age Public Key
+# Description: Answer public key.
+age_public_key() {
+  local content
+
+  content="$(awk '/^# public key:/ { print $4; exit }' "$XDG_CONFIG_AGE_KEY_PATH")"
+
+  printf "%s" "$content"
+}
+
+# Label: Check and Unlock Configuration
+# Description: Checks and unlocks XDG configuration store.
+check_and_unlock_configuration() {
+  if [[ ! -f "$XDG_CONFIG_PI_VAULT_PATH.age" ]]; then
+    printf "%s\n" "ERROR: No XDG configuration found, please create one."
+    exit 1
+  fi
+
+  unlock_configuration
+}
+
+# Label: Unlock Configuration
+# Description: Decrypts and decompresses XDG configuration store.
+unlock_configuration() {
+  local compressed_path="$XDG_CONFIG_PI_VAULT_PATH"
+  local aged_path="$compressed_path.age"
+
+  if [[ ! -f "$aged_path" ]]; then
+    printf "%s\n" "XDG configuration unlocked."
+    return
+  fi
+
+  (
+    cd "$XDG_CONFIG_PI_ROOT"
+
+    if [[ -f "$aged_path" ]]; then
+      age --decrypt \
+          --identity "$XDG_CONFIG_AGE_KEY_PATH" \
+          --output "$compressed_path" \
+          "$aged_path" \
+          && rm -f "$aged_path" \
+          && tar --extract --bzip2 --file "$compressed_path" \
+          && rm "$compressed_path" \
+          && printf "%s\n" "XDG configuration unlocked."
+
+    else
+      printf "%s\n" "ERROR: Unable to find XDG configuration vault: $aged_path. "
+      printf "%s" "Please create a configuration first."
+      exit 1
+    fi
+  )
+}
+
+# Label: Lock Configuration
+# Description: Compresses and encrypts XDG configuration store.
+lock_configuration() {
+  local compressed_path="$XDG_CONFIG_PI_VAULT_PATH"
+  local aged_path="$compressed_path.age"
+  local file
+
+  file="$(get_file "$compressed_path")"
+
+  if ! has_files "$XDG_CONFIG_PI_ROOT"; then
+    printf "%s\n" "ERROR: No XDG configuration found, please create one."
+    exit 1
+  fi
+
+  if [[ -f "$aged_path" ]]; then
+    printf "%s\n" "XDG configuration locked."
+    return
+  fi
+
+  check_age_key
+
+  (
+    cd "$XDG_CONFIG_PI_ROOT"
+
+    tar --create \
+        --bzip2 \
+        --preserve-permissions \
+        --exclude="$file" \
+        --file "$compressed_path" \
+        . \
+        && bzip2 --test "$compressed_path" \
+        && tar --list --file "$compressed_path" > /dev/null \
+        && find . -mindepth 1 -maxdepth 1 ! -name "$file" -exec rm -rf -- {} + \
+        && age --recipient "$(age_public_key)" --output "$aged_path" "$compressed_path" \
+        && rm -f "$compressed_path" \
+        && printf "%s\n" "XDG configuration locked."
+  )
+}
+
 # Label: Check for Files
 # Description: Checks if directory exists and has files.
 # Parameters: $1 (required): The root path.
@@ -126,6 +243,24 @@ delete_configuration() {
   fi
 }
 
+# Label: Select Configuration
+# Description: Answers selection from a list of XDG configuration choices.
+# Parameters: $1 (required): Relative path in XDG root.
+select_configuration() {
+  local relative_path="$1"
+
+  select xdg_path in "$XDG_CONFIG_PI_ROOT/$relative_path"/*; do
+    if [[ -n $xdg_path ]]; then
+      break
+    else
+      printf "%s\n" "ERROR: Invalid selection."
+      exit 1
+    fi
+  done
+
+  printf "%s" "$xdg_path"
+}
+
 # Label: Eject Drive
 # Description: Ejects (unmounts) micro SSD drive.
 eject_drive() {
@@ -161,12 +296,20 @@ open_configuration() {
   "$EDITOR" "$root"
 }
 
+# Label: Get File
+# Description: Answers file name with extension.
+# Parameters: $1 (required): The path.
+get_file() {
+  path="${1##*/}"
+  printf "%s" "$path"
+}
+
 # Label: Get Basename
 # Description: Answers file basename.
-# Parameters: $1 (required): The file path.
+# Parameters: $1 (required): The path.
 get_basename() {
-  path=${1##*/}
-  printf "%s" "${path%.*}"
+  file="$(get_file "$1")"
+  printf "%s" "${file%.*}"
 }
 
 # Label: Uniqueify Files
@@ -221,6 +364,30 @@ setup_drive() {
     fi
     break
   done
+}
+
+# Label: Download
+# Description: Download a file.
+# Parameters: $1 (required): The URI to download.
+download() {
+  local uri="$1"
+
+  name=$(
+    curl --location \
+         --progress-bar \
+         --retry 3 \
+         --retry-all-errors \
+         --retry-max-time 10 \
+         --fail \
+         --remove-on-error \
+         --remote-name \
+         --remote-header-name \
+         --output-dir "$PI_TEMP_ROOT" \
+         --write-out '%{filename_effective}' \
+         "$uri"
+  )
+
+  printf "%s" "$name"
 }
 
 # Label: Process Drive Option
