@@ -132,8 +132,10 @@ has_files() {
 create_configuration() {
   local path="$XDG_CONFIG_PI_ROOT"
 
+  unlock_configuration
+
   if has_files "$XDG_CONFIG_PI_ROOT"; then
-    printf "%s\n" "Please select the directory to create you configuration in ('q' to quit):"
+    printf "%s\n" "Please select the directory to create your configuration in ('q' to quit):"
 
     select path in "$XDG_CONFIG_PI_ROOT"/* "$XDG_CONFIG_PI_ROOT"; do
       if [[ -n $path ]]; then
@@ -144,6 +146,7 @@ create_configuration() {
     done
 
     if [[ -z "$path" ]]; then
+      lock_configuration
       exit
     fi
 
@@ -153,6 +156,7 @@ create_configuration() {
   read -r -p "Please supply the file name, with relative path (if any), to create ('q' to quit): " name
 
   if [[ "$name" == "q" ]]; then
+    lock_configuration
     exit
   fi
 
@@ -160,7 +164,9 @@ create_configuration() {
   mkdir -p "$(dirname "$path")"
 
   printf "%s\n" "Editing: $path..."
-  "$EDITOR" "$path"
+  $EDITOR "$WAIT" "$path"
+
+  lock_configuration
 }
 
 # Label: Edit Configuration
@@ -169,8 +175,11 @@ edit_configuration() {
   local path=""
   local files=()
 
+  check_and_unlock_configuration
+
   if ! has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n" "No configurations found."
+    lock_configuration
     exit
   fi
 
@@ -189,11 +198,15 @@ edit_configuration() {
       break
     fi
   done
+
+  lock_configuration
 }
 
 # Label: List Configurations
 # Description: Lists XDG configuration files.
 list_configurations() {
+  check_and_unlock_configuration
+
   if has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n\n" "You have the following configurations:"
 
@@ -203,6 +216,8 @@ list_configurations() {
   else
     printf "%s\n" "No configurations found."
   fi
+
+  lock_configuration
 }
 
 # Label: Delete Configuration
@@ -211,8 +226,11 @@ delete_configuration() {
   local path=""
   local files=()
 
+  check_and_unlock_configuration
+
   if ! has_files "$XDG_CONFIG_PI_ROOT"; then
     printf "%s\n" "No configurations found."
+    lock_configuration
     exit
   fi
 
@@ -233,6 +251,7 @@ delete_configuration() {
   done
 
   if [[ -z "$path" ]]; then
+    lock_configuration
     exit
   fi
 
@@ -241,6 +260,8 @@ delete_configuration() {
   else
     printf "%s\n" "Deleted: $path"
   fi
+
+  lock_configuration
 }
 
 # Label: Select Configuration
@@ -287,13 +308,13 @@ eject_drive() {
 open_configuration() {
   local root="$XDG_CONFIG_HOME/pi"
 
-  if ! has_files "$XDG_CONFIG_PI_ROOT"; then
-    printf "%s\n" "No configurations found."
-    exit
-  fi
+  check_and_unlock_configuration
 
   printf "%s\n" "Opening: $root..."
-  "$EDITOR" "$root"
+  $EDITOR "$root"
+
+  read -r -p "Hit enter to continue "
+  lock_configuration
 }
 
 # Label: Get File
