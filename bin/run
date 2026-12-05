@@ -7,8 +7,8 @@ IFS=$'\n\t'
 
 source ./lib/configuration.sh
 source ./lib/kit.sh
-source ./lib/orange.sh
-source ./lib/raspberry.sh
+source ./lib/scripts/hardware/orange.sh
+source ./lib/scripts/hardware/raspberry.sh
 source ./lib/cli.sh
 
 while true; do

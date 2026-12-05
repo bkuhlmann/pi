@@ -16,7 +16,7 @@ create_orange_profile() {
   local user_shell="bash"
   local template_path="$PI_TEMPLATES_ROOT/orange/profile.txt"
 
-  printf "%s\n\n" "Let's create your profile!"
+  printf "%s\n\n" "Let's create your Orange Pi profile!"
 
   read -r -p "Enter your profile/host name (i.e. o-zero): " name
   read -r -p "Enter your local (i.e. $locale): " locale
@@ -67,38 +67,14 @@ setup_orange_pi() {
 
   printf "%s\n" "Downloading and decompressing image..."
 
-  download=$(
-    curl --location \
-         --progress-bar \
-         --retry 3 \
-         --retry-all-errors \
-         --retry-max-time 10 \
-         --fail \
-         --remove-on-error \
-         --remote-name \
-         --remote-header-name \
-         --output-dir "$PI_TEMP_ROOT" \
-         --write-out '%{filename_effective}' \
-         "$ORANGE_DOWNLOAD_URI"
-  )
-
-  curl --location \
-       --silent \
-       --retry 3 \
-       --retry-all-errors \
-       --retry-max-time 10 \
-       --fail \
-       --remove-on-error \
-       --remote-name \
-       --remote-header-name \
-       --output-dir "$PI_TEMP_ROOT" \
-       "$ORANGE_CHECKSUM_URI"
+  image="$(download "$ORANGE_DOWNLOAD_URI")"
+  download "$ORANGE_CHECKSUM_URI" > /dev/null
 
   (
     cd "$PI_TEMP_ROOT"
     printf "\n%s\n" "Checking operating system integrity..."
-    sha256sum --strict --check "$download.sha"
-    xz --decompress --keep "$download"
+    sha256sum --strict --check "$image.sha"
+    xz --decompress --keep "$image"
   )
 
   printf "\n%s\n\n" "Found the following external disks:"
@@ -118,21 +94,12 @@ setup_orange_pi() {
 
   printf "\n%s\n" "Formatting Disk ${disk_number}..."
   diskutil unmountDisk "$disk"
-  sudo dd if="${download%.*}" of="$disk" bs=4m status=progress
+  sudo dd if="${image%.*}" of="$disk" bs=4m status=progress
 
   check_and_unlock_configuration
 
   printf "\n%s\n\n" "Select a profile to add to your image:"
-
-  select profile_path in "$XDG_CONFIG_PI_ROOT"/profiles/*; do
-    if [[ -n $profile_path ]]; then
-      printf "\n"
-      break
-    else
-      printf "%s\n" "ERROR: Invalid selection."
-      exit 1
-    fi
-  done
+  profile_path="$(select_configuration profiles)"
 
   printf "\n%s\n" "Applying configuration..."
 
