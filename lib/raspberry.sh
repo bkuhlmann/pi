@@ -30,9 +30,10 @@ create_raspberry_profile() {
     fi
   done
 
-  xdg_path="$XDG_CONFIG_PI_ROOT/profiles/$name.yml"
-
+  unlock_configuration
   mkdir -p "$XDG_CONFIG_PI_ROOT/profiles"
+
+  xdg_path="$XDG_CONFIG_PI_ROOT/profiles/$name.yml"
 
   NAME="$name" \
   TIME_ZONE="$time_zone" \
@@ -40,6 +41,8 @@ create_raspberry_profile() {
   USER_PASSWORD="$user_password" \
   USER_KEY="$user_key" \
   envsubst '$NAME $TIME_ZONE $USER_NAME $USER_PASSWORD $USER_KEY' < "$template_path" > "$xdg_path"
+
+  lock_configuration
 
   printf "\n%s\n" "Created: $xdg_path"
   printf "%s\n" "Feel free to edit the above to personalize further."
@@ -62,14 +65,17 @@ create_raspberry_network() {
   read -r -s -p "Enter your network password: " password
   printf "\n"
 
-  xdg_path="$XDG_CONFIG_PI_ROOT/networks/$name.yml"
-
+  unlock_configuration
   mkdir -p "$XDG_CONFIG_PI_ROOT/networks"
+
+  xdg_path="$XDG_CONFIG_PI_ROOT/networks/$name.yml"
 
   COUNTRY="$country" \
   NETWORK_SSID="$ssid" \
   NETWORK_PASSWORD="$password" \
   envsubst '$COUNTRY $NETWORK_SSID $NETWORK_PASSWORD' < "$template_path" > "$xdg_path"
+
+  lock_configuration
 
   printf "\n%s\n" "Created: $xdg_path"
   printf "%s\n" "Feel free to edit the above to personalize further."
@@ -136,7 +142,9 @@ setup_raspberry_pi() {
   diskutil unmountDisk "$disk"
   sudo dd if="${download%.*}" of="$disk" bs=4m status=progress
 
-  printf "%s\n\n" "Select your profile to add to the image:"
+  check_and_unlock_configuration
+
+  printf "\n%s\n\n" "Select your profile to add to the image:"
 
   select profile_path in "$XDG_CONFIG_PI_ROOT"/profiles/*; do
     if [[ -n $profile_path ]]; then
@@ -173,6 +181,7 @@ setup_raspberry_pi() {
     cp -v "${path}" "$volume_path/installers/$installer"
   done
 
+  lock_configuration
   diskutil eject "$disk"
 
   printf "\n%s\n" "Setup Complete! You can remove your SSD drive."

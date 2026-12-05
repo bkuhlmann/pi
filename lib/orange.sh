@@ -17,6 +17,7 @@ create_orange_profile() {
   local template_path="$PI_TEMPLATES_ROOT/orange/profile.txt"
 
   printf "%s\n\n" "Let's create your profile!"
+
   read -r -p "Enter your profile/host name (i.e. o-zero): " name
   read -r -p "Enter your local (i.e. $locale): " locale
   read -r -p "Enter your country (i.e. $country): " country
@@ -33,9 +34,10 @@ create_orange_profile() {
   printf "\n"
   read -r -p "Enter your user shell (i.e. bash or zsh): " user_shell
 
-  xdg_path="$XDG_CONFIG_PI_ROOT/profiles/$name.txt"
-
+  unlock_configuration
   mkdir -p "$XDG_CONFIG_PI_ROOT/profiles"
+
+  xdg_path="$XDG_CONFIG_PI_ROOT/profiles/$name.txt"
 
   LOCALE="$locale" \
   COUNTRY="$country" \
@@ -49,6 +51,8 @@ create_orange_profile() {
   USER_SHELL="$user_shell" \
   envsubst '$LOCALE $COUNTRY $TIME_ZONE $NETWORK_SSID $NETWORK_PASSWORD $ROOT_PASSWORD $USER_FULL_NAME $USER_NAME $USER_PASSWORD $USER_SHELL' \
            < "$template_path" > "$xdg_path"
+
+  lock_configuration
 
   printf "\n%s\n" "Created: $xdg_path"
   printf "%s\n" "Feel free to edit the above to personalize further."
@@ -116,6 +120,8 @@ setup_orange_pi() {
   diskutil unmountDisk "$disk"
   sudo dd if="${download%.*}" of="$disk" bs=4m status=progress
 
+  check_and_unlock_configuration
+
   printf "\n%s\n\n" "Select a profile to add to your image:"
 
   select profile_path in "$XDG_CONFIG_PI_ROOT"/profiles/*; do
@@ -149,6 +155,8 @@ setup_orange_pi() {
 
   printf "%s\n" "$profile_name" > "${hostname_path}"
   sudo e2cp -O 0 -G 0 -P 644 -v "${hostname_path}" "$partition:/etc/hostname"
+
+  lock_configuration
 
   printf "\n%s\n" "Select your public key to include ('q' to quit):"
 
