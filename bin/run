@@ -20,9 +20,11 @@ while true; do
     printf "  rn: Create Raspberry network configuration\n"
     printf "  c:  Create configuration\n"
     printf "  e:  Edit configuration\n"
-    printf "  l:  List configurations\n"
-    printf "  o:  Open configurations\n"
+    printf "  v:  View configuration\n"
+    printf "  o:  Open configuration\n"
     printf "  d:  Delete configuration\n"
+    printf "  l:  Lock configuration\n"
+    printf "  u:  Unlock configuration\n"
     printf "  E:  Eject drive\n"
     printf "  q:  Quit/Exit\n\n"
     read -r -p "Enter selection: " response

@@ -135,7 +135,7 @@ create_configuration() {
   unlock_configuration
 
   if has_files "$XDG_CONFIG_PI_ROOT"; then
-    printf "%s\n" "Please select the directory to create your configuration in ('q' to quit):"
+    printf "\n%s\n" "Please select the directory to create your configuration in ('q' to quit):"
 
     select path in "$XDG_CONFIG_PI_ROOT"/* "$XDG_CONFIG_PI_ROOT"; do
       if [[ -n $path ]]; then
@@ -187,12 +187,12 @@ edit_configuration() {
     files+=("$file")
   done < <(find "$XDG_CONFIG_PI_ROOT" -type f -print | sort)
 
-  printf "%s\n" "Please select your desired Pi configuration to edit ('q' to quit):"
+  printf "\n%s\n" "Please select your desired Pi configuration to edit ('q' to quit):"
 
   select path in "${files[@]}"; do
     if [[ -n $path ]]; then
-      printf "%s\n" "Editing: $path..."
-      "$EDITOR" "$path"
+      printf "\n%s\n" "Editing: $path..."
+      "$EDITOR" "$WAIT" "$path"
       break
     else
       break
@@ -202,17 +202,19 @@ edit_configuration() {
   lock_configuration
 }
 
-# Label: List Configurations
-# Description: Lists XDG configuration files.
-list_configurations() {
+# Label: View Configuration
+# Description: Prints XDG configuration files.
+view_configuration() {
   check_and_unlock_configuration
 
   if has_files "$XDG_CONFIG_PI_ROOT"; then
-    printf "%s\n\n" "You have the following configurations:"
+    printf "\n%s\n" "You have the following configurations:"
 
     find "$XDG_CONFIG_PI_ROOT" -type f -print0 | sort -z | while IFS= read -r -d '' file; do
-      printf "%s\n" "$file"
+      printf " %s\n" "$file"
     done
+
+    printf "\n"
   else
     printf "%s\n" "No configurations found."
   fi
@@ -238,7 +240,7 @@ delete_configuration() {
     files+=("$file")
   done < <(find "$XDG_CONFIG_PI_ROOT" -type f -print | sort)
 
-  printf "%s\n\n" "Please select the configuration to delete ('q' to quit):"
+  printf "\n%s\n\n" "Please select the configuration to delete ('q' to quit):"
 
   select path in "${files[@]}"; do
     if [[ -n $path ]]; then
@@ -428,12 +430,16 @@ process_run_option() {
       create_configuration;;
     'e')
       edit_configuration;;
-    'l')
-      list_configurations;;
+    'v')
+      view_configuration;;
     'o')
       open_configuration;;
     'd')
       delete_configuration;;
+    'l')
+      lock_configuration;;
+    'u')
+      unlock_configuration;;
     'E')
       eject_drive;;
     'q');;
