@@ -140,5 +140,5 @@ setup_orange_pi() {
 
   printf "\n%s\n" "Profile installed: $profile_name"
   diskutil eject "$disk"
-  printf "\n%s\n" "Setup Complete! You can remove your SSD drive."
+  printf "\n%s\n" "Setup Complete! You can remove your SSD card."
 }
