@@ -84,7 +84,7 @@ Script Options:
 
 The above breaks down as follows:
 
-* *Setup drive*: Provides a wizard that allows you to format and configure your micro SSD card for immediate use of your hardware. Start here, especially if you want to get up and running quickly with the default configuration.
+* *Setup*: Provides a wizard that allows you to format and configure your micro SSD card for immediate use of your hardware. Start here, especially if you want to get up and running quickly with the default configuration.
 * *Create Orange profile configuration*: Create a, per hardware, reusable {orange_link} {xdg_link} profile and network configuration using your default editor.
 * *Create Raspberry profile configuration*: Create a, per hardware, reusable {raspberry_link} {xdg_link} profile using your default editor.
 * *Create Raspberry network configuration*: Create a common and reusable {raspberry_link} {xdg_link} network configuration that can be shared amongst all profiles using your default editor.
@@ -95,7 +95,7 @@ The above breaks down as follows:
 * *Delete configuration*: Delete an existing {xdg_link} configuration.
 * *Lock configuration*: Lock your {xdg_link} configuration. Uses {age_link} to encrypt your configuration.
 * *Unlock configuration*: Unlock your {xdg_link} configuration. Uses {age_link} to decrypt your configuration.
-* *Eject drive*: Eject (unmount) any micro SSD drive.
+* *Eject*: Eject (unmount) any micro SSD card.
 * *Quit/Exit*: Quit the CLI.
 
 If you know which option you want to run, like setup, you can skip the interactive options shown above. Example:
@@ -219,7 +219,7 @@ Copied /Users/demo/.ssh/demo.pub to /dev/disk4s1:/etc/skel/.ssh/authorized_keys
 Profile installed: o-zero
 Disk /dev/disk4 ejected
 
-Setup Complete! You can remove your SSD drive.
+Setup Complete! You can remove your SSD card.
 ----
 ====
 
