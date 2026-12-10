@@ -144,5 +144,5 @@ setup_raspberry_pi() {
   lock_configuration
   diskutil eject "$disk"
 
-  printf "\n%s\n" "Setup Complete! You can remove your SSD drive."
+  printf "\n%s\n" "Setup Complete! You can remove your SSD card."
 }

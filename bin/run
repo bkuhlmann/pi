@@ -14,7 +14,7 @@ while true; do
   if [[ $# == 0 ]]; then
     printf "\nUsage: run OPTION\n"
     printf "\nScript Options:\n"
-    printf "  s:  Setup drive\n"
+    printf "  s:  Setup\n"
     printf "  op: Create Orange profile configuration\n"
     printf "  rp: Create Raspberry profile configuration\n"
     printf "  rn: Create Raspberry network configuration\n"
@@ -25,7 +25,7 @@ while true; do
     printf "  d:  Delete configuration\n"
     printf "  l:  Lock configuration\n"
     printf "  u:  Unlock configuration\n"
-    printf "  E:  Eject drive\n"
+    printf "  E:  Eject\n"
     printf "  q:  Quit/Exit\n\n"
     read -r -p "Enter selection: " response
     printf "\n"

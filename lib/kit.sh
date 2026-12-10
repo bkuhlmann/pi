@@ -284,9 +284,9 @@ select_configuration() {
   printf "%s" "$xdg_path"
 }
 
-# Label: Eject Drive
-# Description: Ejects (unmounts) micro SSD drive.
-eject_drive() {
+# Label: Eject
+# Description: Ejects (unmounts) micro SSD card.
+eject() {
   local disk_number=""
 
   printf "\n%s\n\n" "Found the following external disks:"
@@ -302,7 +302,7 @@ eject_drive() {
   fi
 
   diskutil eject "/dev/disk${disk_number}"
-  printf "\n%s\n" "It's safe to remove your SSD drive now."
+  printf "\n%s\n" "It's safe to remove your SSD card now."
 }
 
 # Label: Open Configuration
@@ -370,9 +370,9 @@ scripts_path() {
   fi
 }
 
-# Label: Setup Drive
+# Label: Setup
 # Description: Formats and sets up micro SSD for booting a Pi device.
-setup_drive() {
+setup() {
   while true; do
     if [[ $# == 0 ]]; then
       printf "\nPlease select your operating system:\n"
@@ -381,9 +381,9 @@ setup_drive() {
       printf "  q: Quit/Exit\n\n"
       read -r -p "Enter selection: " response
       printf "\n"
-      process_drive_option "$response"
+      process_setup_option "$response"
     else
-      process_drive_option "$1"
+      process_setup_option "$1"
     fi
     break
   done
@@ -419,7 +419,7 @@ download() {
 process_run_option() {
   case $1 in
     's')
-      setup_drive;;
+      setup;;
     'op')
       create_orange_profile;;
     'rp')
@@ -441,16 +441,16 @@ process_run_option() {
     'u')
       unlock_configuration;;
     'E')
-      eject_drive;;
+      eject;;
     'q');;
     *)
       printf "ERROR: Invalid option.\n";;
   esac
 }
 
-# Label: Process Drive Option
-# Description: Sets up drive based on user selection.
-process_drive_option() {
+# Label: Process Setup Option
+# Description: Sets up SSD card based on user selection.
+process_setup_option() {
   case $1 in
     'o')
       setup_orange_pi;;
