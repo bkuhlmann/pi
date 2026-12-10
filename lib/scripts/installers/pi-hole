@@ -1,0 +1,27 @@
+#! /usr/bin/env bash
+
+set -o errexit
+set -o nounset
+set -o pipefail
+IFS=$'\n\t'
+
+source ./configuration.sh
+source ./kit.sh
+
+configuration_path="$PWD/configurations/compose.yml"
+
+setup
+
+(
+  cd "$INSTALL_ROOT"
+  mkdir -p pi-hole
+  cd pi-hole
+
+  if [[ -f "$configuration_path" ]]; then
+    cp "$configuration_path" .
+    docker compose up --detach
+  else
+    printf "%s\n" "No Docker Compose coniguration found. Pi-hole can't be started."
+    exit 1
+  fi
+)
